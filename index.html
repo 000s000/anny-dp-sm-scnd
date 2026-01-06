@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anniversary Smooth Heart</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: white);
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+/* ===== INTRO ===== */
+.intro {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgb(255, 255, 255);
+    cursor: pointer;
+    z-index: 100;
+}
+
+.intro-text {
+    text-align: center;
+    font-size: 44px;
+    font-weight: bold;
+    color: rgb(255,180,200);
+    text-shadow: 0 0 20px hotpink;
+    animation: introFade 2s ease-in-out infinite;
+}
+
+@keyframes introFade {
+    0%,100% { opacity: 0.9; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+}
+
+/* ===== COUNTDOWN ===== */
+.countdown {
+    position: fixed;
+    inset: 0;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 90;
+}
+
+.number {
+    animation: pop 0.6s ease;
+}
+
+@keyframes pop {
+    from { transform: scale(0.7); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+}
+
+.row {
+    display: flex;
+    justify-content: center;
+}
+
+.dot {
+    width: 16px;
+    height: 16px;
+    margin: 4px;
+    background: rgb(235, 132, 180);
+    border-radius: 50%;
+    box-shadow: 0 0 12px rgb(241, 199, 219);
+}
+
+/* ===== HEART RAIN ===== */
+.rain-heart {
+    position: absolute;
+    top: -40px;
+    font-size: 18px;
+    opacity: 0.6;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    to { transform: translateY(110vh); }
+}
+
+/* ===== MAIN HEART ===== */
+.heart-text {
+    position: absolute;
+    font-size: 20px;
+    font-weight: bold;
+    color: pink;
+    text-shadow: 0 0 10px hotpink;
+}
+
+.center-text {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 36px;
+    color: pink;
+    text-shadow: 0 0 15px hotpink;
+    animation: pulse 2s infinite;
+    display: none;
+    z-index: 10;
+}
+
+@keyframes pulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1); }
+    50% { transform: translate(-50%,-50%) scale(1.1); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div class="intro" id="intro">
+    <div class="intro-text">
+        GEZUAR PËRVJETORIN E 2<br>
+        DASHURI ❤️<br>
+        <span style="font-size:16px; opacity:0.8;">Click here amore xp</span>
+    </div>
+</div>
+
+<!-- COUNTDOWN -->
+<div class="countdown" id="countdown"></div>
+
+<!-- CENTER TEXT -->
+<div class="center-text" id="centerText">Tushi jemmm</div>
+
+<script>
+const intro = document.getElementById("intro");
+const countdown = document.getElementById("countdown");
+const centerText = document.getElementById("centerText");
+
+/* ===== NUMRA ME TOPA TE BARDHE ===== */
+const numbers = {
+  3:["11111","00001","01111","00001","11111"],
+  2:["11111","00001","11111","10000","11111"],
+  1:["00100","01100","00100","00100","01110"]
+};
+
+function showNumber(n){
+    countdown.innerHTML="";
+    const num=document.createElement("div");
+    num.className="number";
+    num.style.transform="scale(2.8)";
+
+    numbers[n].forEach(row=>{
+        const r=document.createElement("div");
+        r.className="row";
+        [...row].forEach(c=>{
+            if(c==="1"){
+                const d=document.createElement("div");
+                d.className="dot";
+                r.appendChild(d);
+            } else {
+                const s=document.createElement("div");
+                s.style.width="24px";
+                r.appendChild(s);
+            }
+        });
+        num.appendChild(r);
+    });
+
+    countdown.appendChild(num);
+}
+
+/* ===== CLICK FLOW ===== */
+intro.onclick=()=>{
+    intro.style.display="none";
+    countdown.style.display="flex";
+
+    let n=3;
+    showNumber(n);
+
+    const timer=setInterval(()=>{
+        n--;
+        if(n===0){
+            clearInterval(timer);
+            countdown.style.display="none";
+            startHeart();
+        } else showNumber(n);
+    },1000);
+};
+
+/* ===== HEART EFFECTS ===== */
+const texts=[];
+const total=70;
+
+function startHeart(){
+    centerText.style.display="block";
+
+    setInterval(()=>{
+        const h=document.createElement("div");
+        h.className="rain-heart";
+        h.innerText="❤️";
+        h.style.left=Math.random()*innerWidth+"px";
+        h.style.animationDuration=(5+Math.random()*6)+"s";
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),12000);
+    },300);
+
+    const cx=innerWidth/2, cy=innerHeight/2;
+    const scale=Math.min(innerWidth,innerHeight)/25;
+
+    for(let i=0;i<total;i++){
+        const s=document.createElement("span");
+        s.className="heart-text";
+        s.innerText="TË DUA";
+        document.body.appendChild(s);
+        texts.push(s);
+    }
+
+    function animate(){
+        const t=Date.now()/1000;
+        texts.forEach((s,i)=>{
+            const a=i/total*Math.PI*2+t*0.2;
+            const x=16*Math.pow(Math.sin(a),3);
+            const y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
+            s.style.left=cx+x*scale+"px";
+            s.style.top=cy-y*scale+"px";
+        });
+        requestAnimationFrame(animate);
+    }
+    animate();
+}
+</script>
+
+</body>
+</html>
